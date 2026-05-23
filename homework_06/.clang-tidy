@@ -1,0 +1,30 @@
+# Локальне доповнення до .clang-tidy курсу.
+# Балістична частина homework_06 — це чисто математичні формули з ДЗ 1, у яких
+# короткі імена (V0, t, a, b, c, p, q) і числові коефіцієнти (2.0, 3.0, 6.0, 36.0)
+# є частиною самої формули, а не "magic numbers" у звичному сенсі.
+# ТЗ розділ 8: "стильові/naming зауваження не є головною ціллю ДЗ 6,
+# якщо вони не маскують реальну проблему".
+#
+# Bugprone / analyzer / performance / modernize перевірки лишаються активними.
+
+InheritParentConfig: true
+
+Checks: >
+  -readability-identifier-length,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-magic-numbers,
+
+CheckOptions:
+  # Локальні `const double` усередині формул хочемо називати як математичні
+  # величини (t, dx, dy, fall_time), а не з префіксом k (kT, kDx, kFallTime).
+  - key: readability-identifier-naming.LocalConstantCase
+    value: lower_case
+  # ТЗ ДЗ 6 (розділ 5) явно показує struct-поля без суфіксу `_`:
+  #   const BallisticsInput input{.drone_x = 100.0, ...};
+  # Репо-стиль `_`-суфіксу логічний для PRIVATE-полів класів, але наш
+  # BallisticsInput — POD-структура з публічними полями. Прибираємо
+  # суфікс саме для homework_06, щоб не розходитись із прикладом з ТЗ.
+  - key: readability-identifier-naming.MemberSuffix
+    value: ""
+  - key: readability-identifier-naming.PublicMemberSuffix
+    value: ""
