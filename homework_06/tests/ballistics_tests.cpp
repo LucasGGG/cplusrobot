@@ -10,16 +10,7 @@ using ballistics::DropSolution;
 using ballistics::find_ammo;
 using ballistics::UnknownAmmoError;
 
-// Макрос TEST з GoogleTest розкривається у функцію зі специфічним іменем і без
-// імен параметрів; це — нормальна форма фреймворку, але clang-tidy сприймає її
-// як порушення стилю. Точкові NOLINTBEGIN/NOLINTEND вимикають лише ті
-// перевірки, які тут заведомо хибно-позитивні.
-//
-// NOLINTBEGIN(readability-identifier-naming, readability-named-parameter,
-//             modernize-use-trailing-return-type, cert-err58-cpp)
 
-// Еталонний сценарій з ТЗ ДЗ 6 (інтегральна перевірка проти зразка з ДЗ 1).
-// Tolerance 0.01 м відповідає рекомендації ТЗ "розумний допуск" для float.
 TEST(Ballistics, ReferenceVog17DropPoint)
 {
   const BallisticsInput input{
@@ -38,8 +29,6 @@ TEST(Ballistics, ReferenceVog17DropPoint)
   EXPECT_NEAR(solution.fire_y, 173.759, 0.01);
 }
 
-// Негативний сценарій: невідомий тип боєприпасу повертає контрольовану
-// помилку, а не падіння. Перевіряємо точний тип винятку.
 TEST(Ballistics, UnknownAmmoThrowsControlledError)
 {
   const BallisticsInput input{
@@ -55,8 +44,6 @@ TEST(Ballistics, UnknownAmmoThrowsControlledError)
   EXPECT_THROW(compute_drop_solution(input), UnknownAmmoError);
 }
 
-// Планеруючий боєприпас має дати скінченний додатний час падіння і
-// горизонтальну дистанцію більшу за непланеруючий аналог.
 TEST(Ballistics, GlidingAmmoYieldsFinitePositiveFallTime)
 {
   const BallisticsInput gliding{
@@ -77,8 +64,6 @@ TEST(Ballistics, GlidingAmmoYieldsFinitePositiveFallTime)
   EXPECT_TRUE(std::isfinite(solution.horizontal_distance));
 }
 
-// Геометричний інваріант: точка скиду має лежати на відстані horizontal_distance
-// від цілі вздовж прямої дрон-ціль.
 TEST(Ballistics, FirePointLiesOnDroneTargetLineAtHorizontalDistance)
 {
   const BallisticsInput input{
@@ -100,7 +85,6 @@ TEST(Ballistics, FirePointLiesOnDroneTargetLineAtHorizontalDistance)
   EXPECT_NEAR(distance_from_target, solution.horizontal_distance, 1e-6);
 }
 
-// Контрольована помилка для нефізичних входів: висота <= 0.
 TEST(Ballistics, NonPositiveAltitudeThrowsBallisticsError)
 {
   const BallisticsInput input{
@@ -116,7 +100,6 @@ TEST(Ballistics, NonPositiveAltitudeThrowsBallisticsError)
   EXPECT_THROW(compute_drop_solution(input), BallisticsError);
 }
 
-// Дрон уже над ціллю (dist = 0): не падати, повернути точку скиду = ціль.
 TEST(Ballistics, DroneDirectlyAboveTargetReturnsTargetAsFirePoint)
 {
   const BallisticsInput input{
@@ -136,7 +119,6 @@ TEST(Ballistics, DroneDirectlyAboveTargetReturnsTargetAsFirePoint)
   EXPECT_GT(solution.fall_time, 0.0);
 }
 
-// Прямий тест на таблицю боєприпасів: усі 5 канонічних імен мають знайтись.
 TEST(Ballistics, AmmoTableContainsAllCanonicalEntries)
 {
   EXPECT_NO_THROW(find_ammo("VOG-17"));
@@ -146,6 +128,3 @@ TEST(Ballistics, AmmoTableContainsAllCanonicalEntries)
   EXPECT_NO_THROW(find_ammo("GLIDING-RKG"));
   EXPECT_THROW(find_ammo("vog-17"), UnknownAmmoError);  // case-sensitive
 }
-
-// NOLINTEND(readability-identifier-naming, readability-named-parameter,
-//           modernize-use-trailing-return-type, cert-err58-cpp)

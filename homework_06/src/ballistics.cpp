@@ -11,9 +11,7 @@ namespace {
 constexpr double kG = 9.81;
 constexpr double kEps = 1e-9;
 
-// Жорстко задана таблиця боєприпасів. Значення — з матеріалів ДЗ 1.
-// std::array обрано замість std::vector, бо набір сталий на час життя процесу
-// і відомий під час компіляції.
+
 const std::array<AmmoParams, 5> kAmmoTable{{
   {"VOG-17", 0.35, 0.07, 0.0},
   {"M67", 0.60, 0.10, 0.0},
@@ -22,9 +20,6 @@ const std::array<AmmoParams, 5> kAmmoTable{{
   {"GLIDING-RKG", 1.40, 0.10, 1.0},
 }};
 
-// Час падіння бомби: розв'язок кубічного рівняння a·t³ + b·t + c = 0
-// методом Кардано (тригонометрична форма). Коефіцієнти a, b, c виведені
-// в матеріалах ДЗ 1 з рівнянь руху з лінійним опором.
 auto solve_time_of_flight(double z0, double v0, double drag, double mass, double lift) -> double
 {
   const double a = drag * kG * mass - 2.0 * drag * drag * lift * v0;
@@ -47,8 +42,6 @@ auto solve_time_of_flight(double z0, double v0, double drag, double mass, double
   return t;
 }
 
-// Горизонтальна дистанція польоту бомби (ряд за степенями t до t⁵).
-// Залежить від часу падіння, параметрів бомби і швидкості пуску.
 auto compute_horizontal_distance(double t, double v0, double drag, double mass, double lift) -> double
 {
   const double m2 = mass * mass;
@@ -69,8 +62,7 @@ auto compute_horizontal_distance(double t, double v0, double drag, double mass, 
   double h = v0 * t;
   h += -t2 * drag * v0 / (2.0 * mass);
   h += t3 * (6.0 * drag * kG * lift * mass - 6.0 * d2 * (l2 - 1.0) * v0) / (36.0 * m2);
-  h += t4 * (-6.0 * d2 * kG * lift * (1.0 + l2 + l4) * mass + 3.0 * d3 * l2 * one_plus_l2 * v0 + 6.0 * d3 * l4 * one_plus_l2 * v0) /
-       (36.0 * one_plus_l2 * one_plus_l2 * m3);
+  h += t4 * (-6.0 * d2 * kG * lift * (1.0 + l2 + l4) * mass + 3.0 * d3 * l2 * one_plus_l2 * v0 + 6.0 * d3 * l4 * one_plus_l2 * v0) / (36.0 * one_plus_l2 * one_plus_l2 * m3);
   h += t5 * (3.0 * d3 * kG * l3 * mass - 3.0 * d4 * l2 * one_plus_l2 * v0) / (36.0 * one_plus_l2 * m4);
   return h;
 }
@@ -104,7 +96,6 @@ auto compute_drop_solution(const BallisticsInput& input) -> DropSolution
   const double fall_time = solve_time_of_flight(input.drone_z, input.attack_speed, ammo.drag, ammo.mass, ammo.lift);
   const double h_dist = compute_horizontal_distance(fall_time, input.attack_speed, ammo.drag, ammo.mass, ammo.lift);
 
-  // Точка скиду — на відстані H від цілі у напрямку дрона ("Стало (ДЗ 3)" з ТЗ).
   const double dx = input.target_x - input.drone_x;
   const double dy = input.target_y - input.drone_y;
   const double dist = std::sqrt(dx * dx + dy * dy);
@@ -114,7 +105,6 @@ auto compute_drop_solution(const BallisticsInput& input) -> DropSolution
   solution.fall_time = fall_time;
 
   if (dist < kEps) {
-    // Дрон уже над ціллю: точка скиду збігається з нею.
     solution.fire_x = input.target_x;
     solution.fire_y = input.target_y;
   }
