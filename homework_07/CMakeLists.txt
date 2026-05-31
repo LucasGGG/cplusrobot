@@ -1,13 +1,3 @@
-# homework_07 — рефакторинг балістичної задачі ДЗ 3 на патерни Стратегія + Фабрика.
-#
-# CMake-структура:
-#   * бібліотека hw7_lib — інтерфейси та три їх реалізації + MissionProcessor + фабрика;
-#   * виконуваний файл hw7_mission — демонстрація через main.cpp.
-#
-# nlohmann/json тягнемо через FetchContent (як у homework_06 робили з GoogleTest).
-# Це уникає системних залежностей: репозиторій збереться у будь-якому devcontainer
-# без додаткового apt install.
-
 include(FetchContent)
 
 FetchContent_Declare(

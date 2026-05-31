@@ -22,7 +22,7 @@ JsonTargetProvider::JsonTargetProvider(const std::string& path)
     int next_id = 0;
     for (const auto& item : items) {
         Target t{};
-        t.id         = item.value("id", next_id++);
+        t.id = item.value("id", next_id++);
         t.position.x = item.at("x").get<double>();
         t.position.y = item.at("y").get<double>();
         t.velocity.x = item.value("vx", 0.0);
@@ -44,4 +44,4 @@ Target JsonTargetProvider::getTarget(int index)
     return targets_[index];
 }
 
-}  // namespace hw7
+}

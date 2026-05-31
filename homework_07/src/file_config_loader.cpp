@@ -12,23 +12,21 @@ FileConfigLoader::FileConfigLoader(const std::string& config_path, const std::st
 }
 
 void FileConfigLoader::load()
-{
-    // 1) Читаємо config.json — параметри місії.
-    std::ifstream config_in(config_path_);
+{    std::ifstream config_in(config_path_);
     if (!config_in.is_open()) {
         throw std::runtime_error("FileConfigLoader: cannot open config " + config_path_);
     }
     nlohmann::json config_doc;
     config_in >> config_doc;
 
-    config_.drone_pos.x  = config_doc.at("drone").at("x").get<double>();
-    config_.drone_pos.y  = config_doc.at("drone").at("y").get<double>();
-    config_.altitude     = config_doc.at("altitude").get<double>();
+    config_.drone_pos.x = config_doc.at("drone").at("x").get<double>();
+    config_.drone_pos.y = config_doc.at("drone").at("y").get<double>();
+    config_.altitude = config_doc.at("altitude").get<double>();
     config_.attack_speed = config_doc.at("attack_speed").get<double>();
-    config_.hit_radius   = config_doc.value("hit_radius", 0.0);
-    config_.ammo_name    = config_doc.at("ammo").get<std::string>();
+    config_.hit_radius = config_doc.value("hit_radius", 0.0);
+    config_.ammo_name = config_doc.at("ammo").get<std::string>();
 
-    // 2) Читаємо ammo.json і шукаємо потрібний боєприпас за іменем.
+    
     std::ifstream ammo_in(ammo_path_);
     if (!ammo_in.is_open()) {
         throw std::runtime_error("FileConfigLoader: cannot open ammo " + ammo_path_);
@@ -70,4 +68,4 @@ AmmoParams FileConfigLoader::getAmmoParams()
     return ammo_;
 }
 
-}  // namespace hw7
+}

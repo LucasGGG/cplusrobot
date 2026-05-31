@@ -44,19 +44,15 @@ double compute_horizontal_distance(double t, double v0, double d, double m, doub
 
     double h = v0 * t;
     h += -t2 * d * v0 / (2.0 * m);
-    h += t3 * (6.0 * d * kG * l * m - 6.0 * d2 * (l2 - 1.0) * v0) / (36.0 * m2);
-    h += t4 *
-         (-6.0 * d2 * kG * l * (1.0 + l2 + l4) * m + 3.0 * d3 * l2 * one_plus_l2 * v0 +
-          6.0 * d3 * l4 * one_plus_l2 * v0) /
-         (36.0 * one_plus_l2 * one_plus_l2 * m3);
+    h += t3 * (6.0 * d * kG * l * m - 6.0 * d2 * (l2 - 1.0) * v0) / (36.0 * m2); 
+    h += t4 * (-6.0 * d2 * kG * l * (1.0 + l2 + l4) * m + 3.0 * d3 * l2 * one_plus_l2 * v0 + 6.0 * d3 * l4 * one_plus_l2 * v0) / (36.0 * one_plus_l2 * one_plus_l2 * m3);
     h += t5 * (3.0 * d3 * kG * l3 * m - 3.0 * d4 * l2 * one_plus_l2 * v0) / (36.0 * one_plus_l2 * m4);
     return h;
 }
 
 }  // namespace
 
-DropPoint AnalyticalSolver::solve(Coord drone_pos, Coord target_pos, double altitude, double attack_speed,
-                                  const AmmoParams& ammo)
+DropPoint AnalyticalSolver::solve(Coord drone_pos, Coord target_pos, double altitude, double attack_speed, const AmmoParams& ammo)
 {
     if (!(altitude > 0.0)) {
         throw std::runtime_error("AnalyticalSolver: altitude must be > 0");
@@ -66,25 +62,24 @@ DropPoint AnalyticalSolver::solve(Coord drone_pos, Coord target_pos, double alti
     }
 
     const double fall_time = solve_time_of_flight(altitude, attack_speed, ammo.drag, ammo.mass, ammo.lift);
-    const double h_dist    = compute_horizontal_distance(fall_time, attack_speed, ammo.drag, ammo.mass, ammo.lift);
+    const double h_dist = compute_horizontal_distance(fall_time, attack_speed, ammo.drag, ammo.mass, ammo.lift);
 
-    const double dx   = target_pos.x - drone_pos.x;
-    const double dy   = target_pos.y - drone_pos.y;
+    const double dx = target_pos.x - drone_pos.x;
+    const double dy = target_pos.y - drone_pos.y;
     const double dist = std::sqrt(dx * dx + dy * dy);
 
     DropPoint out{};
     out.horizontal_distance = h_dist;
-    out.fall_time           = fall_time;
+    out.fall_time = fall_time;
     if (dist < kEps) {
         out.fire_x = target_pos.x;
         out.fire_y = target_pos.y;
     }
     else {
-        // Точка скиду — на відстані H від цілі у напрямку до дрона.
         out.fire_x = target_pos.x - dx / dist * h_dist;
         out.fire_y = target_pos.y - dy / dist * h_dist;
     }
     return out;
 }
 
-}  // namespace hw7
+}

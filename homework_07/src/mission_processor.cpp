@@ -14,11 +14,9 @@ MissionProcessor::MissionProcessor(ITargetProvider* targets, IBallisticSolver* s
 
 void MissionProcessor::init(const std::string& /*config_source*/)
 {
-    // config_source ігнорується — реальне джерело вже інкапсульоване у loader.
-    // Аргумент лишається у сигнатурі для відповідності ТЗ.
     loader_->load();
-    config_      = loader_->getConfig();
-    ammo_        = loader_->getAmmoParams();
+    config_ = loader_->getConfig();
+    ammo_ = loader_->getAmmoParams();
     current_idx_ = 0;
     initialized_ = true;
 }
@@ -41,8 +39,7 @@ DropPoint MissionProcessor::step()
     }
 
     const Target target = targets_->getTarget(current_idx_);
-    const DropPoint dp  = solver_->solve(config_.drone_pos, target.position, config_.altitude,
-                                         config_.attack_speed, ammo_);
+    const DropPoint dp  = solver_->solve(config_.drone_pos, target.position, config_.altitude, config_.attack_speed, ammo_);
     ++current_idx_;
     return dp;
 }
@@ -60,4 +57,4 @@ void MissionProcessor::changeSolver(IBallisticSolver* new_solver)
     solver_ = new_solver;
 }
 
-}  // namespace hw7
+}
