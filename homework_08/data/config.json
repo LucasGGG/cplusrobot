@@ -1,0 +1,7 @@
+{
+  "drone": { "x": 100.0, "y": 100.0 },
+  "altitude": 100.0,
+  "attack_speed": 10.0,
+  "hit_radius": 3.0,
+  "ammo": "VOG-17"
+}
